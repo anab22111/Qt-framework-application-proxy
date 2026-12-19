@@ -33,9 +33,9 @@ constexpr quint8 ATYP_IPV4 = 0x01;
 constexpr quint8 RSV = 0x00;
 
 // SOCKS5_REP
-constexpr uint8 REP_SUCCESS = 0x00;
-constexpr uint8 REP_GENERAL_FAILURE = 0x01;
-constexpr uint8 REP_NETWORK_UNREACHABLE = 0x03;
+constexpr quint8 REP_SUCCESS = 0x00;
+constexpr quint8 REP_GENERAL_FAILURE = 0x01;
+constexpr quint8 REP_NETWORK_UNREACHABLE = 0x03;
 constexpr quint8 REP_HOST_UNREACHABLE = 0x04;
 constexpr quint8 REP_CONNECTION_REFUSED = 0x05;
 constexpr quint8 REP_TTL_EXPIRED = 0x06;
@@ -62,14 +62,14 @@ constexpr quint8 MSG_FILE_END = 0x04;
 constexpr quint8 MSG_TRANSFER_RESPONSE = 0x05;
 
 //FILE_RESPONSE - STATUS
-constexpr uint8 FILE_ACCEPTED = 0x00;
-constexpr uint8 FILE_TOO_LARGE = 0x01;
-constexpr uint8 FILE_NO_STORAGE = 0x02;
-constexpr uint8 FILE_NAME_PROHIBITED = 0x03;
+constexpr quint8 FILE_ACCEPTED = 0x00;
+constexpr quint8 FILE_TOO_LARGE = 0x01;
+constexpr quint8 FILE_NO_STORAGE = 0x02;
+constexpr quint8 FILE_NAME_PROHIBITED = 0x03;
 
 // TRANSFER_RESPONSE - STATUS
-constexpr uint8 TRANSFER_SUCCESS = 0x00;
-constexpr uint8 TRANSFER_INCOMPLETE = 0x01;
+constexpr quint8 TRANSFER_SUCCESS = 0x00;
+constexpr quint8 TRANSFER_INCOMPLETE = 0x01;
 
 ////////////////////////////////////////////////////////
 // 

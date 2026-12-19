@@ -7,12 +7,13 @@ CONFIG -= app_bundle
 INCLUDEPATH += ../Common
 
 SOURCES += \
-        main.cpp \
-        server.cpp
+    main.cpp \
+    server.cpp
 
 HEADERS += \
-        server.h \
-        ../Common/protocol.h
+    server.h \
+    server.h \
+    ../Common/protocol.h
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
