@@ -211,6 +211,7 @@ void Server::SendFileResponse(quint8 status){
     connectionSoc->write(msg);
 }
 
+//| TYPE(1) | STATUS(1) |
 void Server::SendTransferResponse(quint8 status){
     QByteArray msg;
     msg.append(static_cast<char>(MSG_TRANSFER_RESPONSE));
@@ -231,6 +232,7 @@ void Server::ClientDisconnected(){
 // TCP_DISC
 // close/delete file, close connection and go to Idle
 void Server::Cleanup(){
+    state = State::Idle;
 
     // if in ReceiveData state
     if(file.isOpen()){
@@ -260,5 +262,4 @@ void Server::Cleanup(){
     buffer.clear();
     fileSize = 0;
     bytesReceived = 0;
-    state = State::Idle;
 }
