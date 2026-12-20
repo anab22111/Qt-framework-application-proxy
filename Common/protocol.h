@@ -77,6 +77,6 @@ constexpr quint8 TRANSFER_INCOMPLETE = 0x01;
 constexpr int FILE_INFO_HEADER_LEN = 1 + 1 + 8;     // TYPE + NAME_LEN + FILE_SIZE
 constexpr int FILE_DATA_HEADER_LEN = 1 + 2;         // TYPE + LENGTH
 constexpr int CHUNK_SIZE = 4096;   
-constexpr quint64 MAX_FILE_SIZE = 1ULL * 1024 * 1024;     
+constexpr quint64 MAX_FILE_SIZE = 1ULL * 1024 * 1024;
 
-#endif PROTOCOL_H
+#endif

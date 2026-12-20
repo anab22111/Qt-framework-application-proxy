@@ -34,16 +34,23 @@ private:
 
     // TCP
     QTcpServer listener;
-    QTcpSocket* connectionSoc;
+    QTcpSocket* connectionSoc = nullptr;
 
     QFile file;                           // file that is written into
-    quint64 fileSize = 0;                 // FILE_SIZE from FILE_INFO
     quint64 bytesReceived = 0;            // received from SDL
+    QByteArray buffer;
+    quint64 fileSize = 0;                 // FILE_SIZE from FILE_INFO
+    QString saveDir;
 
     quint8 CheckFileInfo(quint64 size, const QString &name);
     void SendFileResponse(quint8 status);      // FILE_ACCEPT / FILE_REJECT
     void SendTransferResponse(quint8 status);  // TRANSFER_SUCCESS / INCOMPLETE
     void Cleanup();
+
+    bool ProcessMessage();
+    bool HandleFileInfo();
+    bool HandleFileData();
+    bool HandleFileEnd();
 
 };
 
