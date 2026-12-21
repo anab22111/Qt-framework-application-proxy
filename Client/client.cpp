@@ -39,7 +39,7 @@ void Client::ConnectToServer(){
     //Notify user
     qDebug() << "Connecting to server...";
 
-    state = State::C_WAIT_TCP;
+    state = State::WaitTcp;
 }
 
 void Client::ConnectionEstablished(){
@@ -49,16 +49,14 @@ void Client::ConnectionEstablished(){
 
     // greeting posle
     SendGreeting();
-    state = State::C_FILE_IDLE;
-
-    emit ReadyForFile();
+    state = State::WaitMethod;
 }
 
 void Client::ConnectionError(){
 
     // erroroccured is signaled when the connection closes normally before disconnected signal
     // check state, only show when error occured when connecting to server
-    if (state == State::C_WAIT_TCP)
+    if (state == State::WaitTcp)
     {
         // TCP_CONNECT_ER
         qDebug() << "Unable to connect:" << tcpSocket.errorString();
@@ -69,7 +67,7 @@ void Client::ConnectionError(){
 void Client::ServerDisconnected(){
 
     // if client closed the connection before disconnected signal the state is already C_IDLE and socket is already closed
-    if(state == State::C_IDLE) return;
+    if(state == State::Idle) return;
 
     qDebug() << "Server disconnected";
     Cleanup();
@@ -88,7 +86,7 @@ void Client::StartFileTransfer(){
     // in state C_FILE_IDLE
     // out state C_FILE_STATUS
 
-    if (state != State::C_FILE_IDLE)
+    if (state != State::FileIdle)
         return;
 
     if (fileName.isEmpty()){
@@ -107,29 +105,29 @@ void Client::StartFileTransfer(){
 
     qDebug() << "Sending file:" << QFileInfo(filePath).fileName() << file.size() << "bytes";
     SendFileInfo();
-    state = State::C_FILE_STATUS;
+    state = State::FileStatus;
 }
 
 bool Client::ProcessMessage(){
     // check with state
 
     switch(state){
-    case State::C_WAIT_AUTH:
+    case State::WaitAuth:
         return HandleAuthReply();
-    case State::C_WAIT_METHOD:
+    case State::WaitMethod:
         return HandleMethodSelection();
-    case State::C_WAIT_CONNECT_REPLY:
+    case State::WaitConnectRep:
         return HandleConnectReply();
-    case State::C_FILE_STATUS:
+    case State::FileStatus:
         if(static_cast<quint8>(buffer[0]) == MSG_FILE_RESPONSE) return HandleFileResponse();
         break;
-    case State::C_FILE_WAIT_RES:
+    case State::FileWaitRes:
         if(static_cast<quint8>(buffer[0]) == MSG_TRANSFER_RESPONSE) return HandleTransferResponse();
         break;
-    case State::C_IDLE:
-    case State::C_WAIT_TCP:
-    case State::C_FILE_IDLE:
-    case State::C_FILE_TRANSFER:
+    case State::Idle:
+    case State::WaitTcp:
+    case State::FileIdle:
+    case State::FileTransfer:
         break;
     }
 
@@ -148,7 +146,7 @@ bool Client::HandleFileResponse(){
 
     if(status == FILE_ACCEPTED){
         // change state and get chunk of file
-        state = State::C_FILE_TRANSFER;
+        state = State::FileTransfer;
         emit NextChunk();
     }else{
         HandleFileRejection(status);
@@ -169,7 +167,7 @@ bool Client::HandleTransferResponse(){
         // close file and chnage state to C_FILE_IDLE
         qDebug() << "File successfully transfered!\n";
         file.close();
-        state = State::C_FILE_IDLE;
+        state = State::FileIdle;
         emit ReadyForFile();    // ready for new file
     }else{
         qDebug() << "Transfer incomplete.";
@@ -192,7 +190,7 @@ bool Client::HandleAuthReply()
 
         qDebug() << "Authentication successful";
         SendSocks5Req();
-        state = State::C_WAIT_CONNECT_REPLY;
+        state = State::WaitConnectRep;
     }else{
 
         qDebug() << "Authentication failed";
@@ -235,7 +233,7 @@ bool Client::HandleMethodSelection()
 
         qDebug() << "Greeting and method accepted.";
         SendAuthReq();
-        state = State::C_WAIT_AUTH;
+        state = State::WaitAuth;
     }else{
 
         qDebug() << "Method not supported.";
@@ -279,7 +277,7 @@ bool Client::HandleConnectReply(){
 
     if(ver == SOCKS_VERSION && rep == REP_SUCCESS){
         qDebug() << "Connected to server through proxy";
-        state = State::C_FILE_IDLE;
+        state = State::FileIdle;
         emit ReadyForFile();
     }else{
     qDebug() << "Proxy could not connect to server, REP =" << rep;
@@ -320,21 +318,21 @@ void Client::HandleFileRejection(quint8 status){
 
     // close file and change state to C_FILE_IDLE
     file.close();
-    state = State::C_FILE_IDLE;
+    state = State::FileIdle;
     emit ReadyForFile();   // ready for next try
 }
 
 void Client::SendNextChunk()
 {
     // check state, maybe there was break in connection
-    if (state != State::C_FILE_TRANSFER) return;
+    if (state != State::FileTransfer) return;
 
     QByteArray chunk = file.read(CHUNK_SIZE);
 
     if (chunk.isEmpty()) {
         // if all the data is sent, send file_end message and change state
         SendFileEnd();
-        state = State::C_FILE_WAIT_RES;
+        state = State::FileWaitRes;
         return;
     }
 
@@ -389,7 +387,7 @@ void Client::SetFileToSend(const QString &name){
 
 void Client::Cleanup(){
     // change state to C_IDLE
-    state = State::C_IDLE;
+    state = State::Idle;
 
     if(file.isOpen()){
         file.close();

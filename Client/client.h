@@ -23,7 +23,6 @@ public:
     void SetCredentials(const QString &user, const QString &pass);
 
 signals:
-
     void NextChunk();               // NEXT_CHUNK - client send it to himself after wvery chunk
     void ReadyForFile();            // in C_FILE_IDLE ready for SEND_FILE_REQ
 
@@ -45,17 +44,17 @@ private slots:
 
 private:
     enum class State{
-        C_IDLE,
-        C_WAIT_TCP,
-        C_WAIT_METHOD,
-        C_WAIT_AUTH,
-        C_WAIT_CONNECT_REPLY,
-        C_FILE_IDLE,
-        C_FILE_STATUS,
-        C_FILE_TRANSFER,
-        C_FILE_WAIT_RES};
+        Idle,
+        WaitTcp,
+        WaitMethod,
+        WaitAuth,
+        WaitConnectRep,
+        FileIdle,
+        FileStatus,
+        FileTransfer,
+        FileWaitRes};
 
-    State state = State::C_IDLE;
+    State state = State::Idle;
 
     // Variable (socket) to hold the client connection data
     QTcpSocket tcpSocket;

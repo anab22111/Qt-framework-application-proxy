@@ -20,12 +20,12 @@ constexpr quint8 AUTH_VERSION = 0X01;
 
 // AUTH_REPLY - STATUS
 constexpr quint8 AUTH_SUCCESS = 0x00;
-constexpr quint8 AUTH_FAILE = 0x01;
+constexpr quint8 AUTH_FAIL = 0x01;
 
 // METHOD_SELECTION - METHODS
 constexpr quint8 METHOD_NO_AUTH = 0x00;
 constexpr quint8 USER_PASS_METHOD = 0x02;
-constexpr quint8 NO_ACCEPTABLE_METHODS = 0xFF;
+constexpr quint8 METHOD_NO_ACCEPTABLE = 0xFF;
 
 // SOCKS5_REQ 
 constexpr quint8 CMD_CONNECT = 0x01;

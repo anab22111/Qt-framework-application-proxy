@@ -28,8 +28,6 @@ int main(int argc, char *argv[])
     client.SetCredentials(user, pass);
 
     // CONNECT_REQ
-    qDebug() << "Press Enter to connect to server...";
-    cin.readLine();
     client.ConnectToServer();
 
     return a.exec();
