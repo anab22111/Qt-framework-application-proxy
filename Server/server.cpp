@@ -185,7 +185,10 @@ bool Server::HandleFileEnd(){
 // procedure CheckFileInfo
 quint8 Server::CheckFileInfo(quint64 size, const QString &name){
 
-    if(size > MAX_FILE_SIZE) return FILE_TOO_LARGE;
+    if(size > MAX_FILE_SIZE){
+        qDebug() << "File is too large. Rejected!";
+        return FILE_TOO_LARGE;
+    }
 
     // check storage
     QStorageInfo storage(QDir::currentPath());

@@ -54,7 +54,7 @@ void Proxy::AcceptConnection(){
 
     // TCP_ACCEPT
     connectionSocClient = newSoc;
-    qDebug() << "Client connected from" << connectionSocClient->peerAddress().toString();
+    qDebug().noquote() << "Client connected from"<< QHostAddress(connectionSocClient->peerAddress().toIPv4Address()).toString();
 
     connect(connectionSocClient, &QTcpSocket::readyRead,    this, &Proxy::DataArrivedClient);
     connect(connectionSocClient, &QTcpSocket::disconnected, this, &Proxy::ClientDisconnected);
@@ -133,7 +133,10 @@ bool Proxy::HandleGreeting(){
     }
     else
     {
-        qDebug() << "No acceptable method - closing connection";
+        if (ver != SOCKS_VERSION)
+            qDebug() << "Unsupported SOCKS version" << ver << "- closing connection";
+        else
+            qDebug() << "No acceptable method - closing connection";
         Cleanup();
     }
     return true;
