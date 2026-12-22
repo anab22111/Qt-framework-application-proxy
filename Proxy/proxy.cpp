@@ -32,7 +32,7 @@ bool Proxy::StartProxy(){
     if (status)
         qDebug() << "Proxy started. Listening on port" << PROXY_PORT;
     else
-        qDebug() << "Proxy start failure:" << socks5Listener.errorString();
+        qDebug().noquote() << "Proxy start failure:" << socks5Listener.errorString();
 
     return status;
 }
@@ -46,7 +46,7 @@ void Proxy::AcceptConnection(){
 
     if (state != State::Idle)
     {
-        qDebug() << "Connection rejected - proxy busy";
+        qDebug().noquote() << "Connection rejected - proxy busy";
         newSoc->abort();
         newSoc->deleteLater();
         return;
@@ -82,7 +82,7 @@ void Proxy::ClientDisconnected(){
     if (state == State::Idle)
         return;
 
-    qDebug() << "Client disconnected";
+    qDebug().noquote() << "Client disconnected";
     Cleanup();
 }
 
@@ -101,7 +101,7 @@ bool Proxy::ProcessClientMessage(){
         break;
     }
 
-    qDebug() << "Unexpected data from client:" << bufferClient.toHex(' ');
+    qDebug().noquote() << "Unexpected data from client:" << bufferClient.toHex(' ');
     bufferClient.clear();
     return false;
 }
@@ -122,7 +122,7 @@ bool Proxy::HandleGreeting(){
     QByteArray methods = bufferClient.mid(2, nMethods);
     bufferClient.remove(0, 2 + nMethods);
 
-    qDebug() << "SOCKS5_GREETING: VER" << ver << "METHODS" << methods.toHex(' ');
+    qDebug().noquote() << "SOCKS5_GREETING: VER" << ver << "METHODS" << methods.toHex(' ');
 
     quint8 method = CheckGreeting(ver, methods);
     SendMethodSelection(method);
@@ -134,9 +134,9 @@ bool Proxy::HandleGreeting(){
     else
     {
         if (ver != SOCKS_VERSION)
-            qDebug() << "Unsupported SOCKS version" << ver << "- closing connection";
+            qDebug().noquote() << "Unsupported SOCKS version" << ver << "- closing connection";
         else
-            qDebug() << "No acceptable method - closing connection";
+            qDebug().noquote() << "No acceptable method - closing connection";
         Cleanup();
     }
     return true;
@@ -164,19 +164,19 @@ bool Proxy::HandleAuthReq(){
     QString pass = QString::fromUtf8(bufferClient.mid(2 + uLen + 1, pLen));
     bufferClient.remove(0, msgLen);
 
-    qDebug() << "AUTH_REQ: user" << user;
+    qDebug().noquote() << "AUTH_REQ: user" << user;
 
     quint8 status = CheckAuth(ver, user, pass);       // procedura
     SendAuthReply(status);                            // AUTH_REPLY(status)
 
     if (status == AUTH_SUCCESS)
     {
-        qDebug() << "Authentication successful";
+        qDebug().noquote() << "Authentication successful";
         state = State::Socks;
     }
     else
     {
-        qDebug() << "Authentication failed - closing connection";
+        qDebug().noquote() << "Authentication failed - closing connection";
         Cleanup();
     }
     return true;
@@ -201,7 +201,7 @@ bool Proxy::HandleSocksReq(){
     quint8 rep = CheckSocksReq(ver, cmd, atyp);
     if (rep != REP_SUCCESS)
     {
-        qDebug() << "SOCKS5_REQ rejected, REP =" << rep;
+        qDebug().noquote() << "SOCKS5_REQ rejected, REP =" << rep;
         SendSocksReply(rep);                          // SOCKS5_REP(rep)
         Cleanup();                                    // CLOSE CONNECTION -> PROXY_IDLE
         return true;
@@ -213,7 +213,7 @@ bool Proxy::HandleSocksReq(){
     bufferClient.remove(0, ipv4ReqLen);
 
     QHostAddress addr(ip);
-    qDebug() << "SOCKS5_REQ: CONNECT" << addr.toString() << port;
+    qDebug().noquote() << "SOCKS5_REQ: CONNECT" << addr.toString() << port;
 
     ConnectToServer(addr, port);                      // TCP_CONNECT -> PROXY_TCP_WAIT
     return true;
@@ -233,7 +233,7 @@ void Proxy::ServerConnected()
     if (state != State::TcpWait)
         return;
 
-    qDebug() << "Connected to server - forwarding started";
+    qDebug().noquote() << "Connected to server - forwarding started";
     SendSocksReply(REP_SUCCESS);                      // SOCKS5_REP(0x00)
     state = State::Forward;
 
@@ -253,7 +253,7 @@ void Proxy::ServerConnectionError(QAbstractSocket::SocketError err)
     if (state != State::TcpWait)
         return;
 
-    qDebug() << "Cannot connect to server:" << tcpSocketServer.errorString();
+    qDebug().noquote() << "Cannot connect to server:" << tcpSocketServer.errorString();
     quint8 rep = MapConnectError(err);
     SendSocksReply(rep);
     Cleanup();
@@ -272,7 +272,7 @@ void Proxy::ServerDisconnected()
     if (state == State::Idle)
         return;
 
-    qDebug() << "Server disconnected";
+    qDebug().noquote() << "Server disconnected";
     Cleanup();
 }
 

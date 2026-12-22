@@ -6,24 +6,35 @@
 int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
+
+    // every qDebug() line gets time and program name
+    qSetMessagePattern("[%{time hh:mm:ss.zzz}] [CLIENT] %{message}");
+
     Client client;
 
-    // SEND_FILE_REQ: svaki put kad je klijent u C_FILE_IDLE, pitaj za datoteku
+    // SEND_FILE_REQ
     QObject::connect(&client, &Client::ReadyForFile, &client, [&client]() {
         QTextStream cin(stdin);
+        QTextStream out(stdout);
+
         client.ListFiles();
-        qDebug() << "Enter file name to send:";
+        out << "Enter file name to send: " << Qt::flush;
         QString name = cin.readLine().trimmed();
+
+        // check if server disconnected
+        QCoreApplication::processEvents();
 
         client.SetFileToSend(name);
         client.StartFileTransfer();
     }, Qt::QueuedConnection);
 
     QTextStream cin(stdin);
+    QTextStream out(stdout);
 
-    qDebug() << "Username:";
+    out << "Welcome. Please login.\n";
+    out << "Username: " << Qt::flush;
     QString user = cin.readLine().trimmed();
-    qDebug() << "Password:";
+    out << "Password: " << Qt::flush;
     QString pass = cin.readLine().trimmed();
     client.SetCredentials(user, pass);
 

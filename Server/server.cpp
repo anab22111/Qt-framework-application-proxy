@@ -24,14 +24,14 @@ bool Server::StartServer()
 
     // Check if the server did start correctly or not
     if (status == true){
-        qDebug() << "Server started. Server now listening on port #" + QString::number(SERVER_PORT);
+        qDebug().noquote() << "Server started. Server now listening on port #" + QString::number(SERVER_PORT);
 
         saveDir = QString(PROJECT_DIR) + "/../received";
         QDir().mkpath(saveDir);
-        qDebug() << "Files will be saved to:" << saveDir;
+        qDebug().noquote() << "Files will be saved to:" << saveDir;
     }
     else{
-        qDebug() << "Server Start failure:" + listener.errorString();
+        qDebug().noquote() << "Server Start failure:" + listener.errorString();
     }
 
     return status;
@@ -42,7 +42,7 @@ void Server::AcceptConnection()
     QTcpSocket *newSoc = listener.nextPendingConnection();
 
     if (state != State::Idle){
-        qDebug() << "Connection rejected - server busy";
+        qDebug().noquote() << "Connection rejected - server busy";
         newSoc->abort();
         newSoc->deleteLater();
         return;
@@ -50,7 +50,7 @@ void Server::AcceptConnection()
 
     // SRV_TCP_ACCEPT
     connectionSoc = newSoc;
-    qDebug() << "Client from address" + connectionSoc->peerAddress().toString() + " connected";
+    qDebug().noquote() << "Client connected from" << QHostAddress(connectionSoc->peerAddress().toIPv4Address()).toString();
 
     // Set : DataArrived() will be called whenever the data (coming from client) is available
     connect(connectionSoc, &QTcpSocket::readyRead, this, &Server::DataArrived);
@@ -89,7 +89,7 @@ bool Server::ProcessMessage(){
         break;
     }
 
-    qDebug() << "Unexpected message type" << type << " ignored";
+    qDebug().noquote() << "Unexpected message type" << type << " ignored";
     buffer.clear();
     return false;
 }
@@ -112,8 +112,8 @@ bool Server::HandleFileInfo(){
     quint64 size = qFromBigEndian<quint64>(buffer.constData() + 2);
     QString fileName = QString(buffer.mid(FILE_INFO_HEADER_LEN, nameLen));
 
-    qDebug() << "FILE_INFO bytes:" << buffer.left(FILE_INFO_HEADER_LEN + nameLen).toHex(' ');
-    qDebug() << "FILE_INFO:" << fileName << size << "bytes";
+    qDebug().noquote() << "FILE_INFO bytes:" << buffer.left(FILE_INFO_HEADER_LEN + nameLen).toHex(' ');
+    qDebug().noquote() << "FILE_INFO:" << fileName << size << "bytes";
 
     buffer.remove(0, FILE_INFO_HEADER_LEN + nameLen);
 
@@ -169,12 +169,12 @@ bool Server::HandleFileEnd(){
 
     // check if bytes received is correct
     if(bytesReceived == fileSize){
-        qDebug() << "Transfer successful:" << file.fileName();
+        qDebug().noquote() << "Transfer successful:" << file.fileName();
         SendTransferResponse(TRANSFER_SUCCESS);
         file.close();
         state = State::WaitFileInfo;
     }else{
-        qDebug() << "Transfer incomplete:" << bytesReceived << "/" << fileSize;
+        qDebug().noquote() << "Transfer incomplete:" << bytesReceived << "/" << fileSize;
         SendTransferResponse(TRANSFER_INCOMPLETE);
         Cleanup();
     }
@@ -186,7 +186,7 @@ bool Server::HandleFileEnd(){
 quint8 Server::CheckFileInfo(quint64 size, const QString &name){
 
     if(size > MAX_FILE_SIZE){
-        qDebug() << "File is too large. Rejected!";
+        qDebug().noquote() << "File is too large. Rejected!";
         return FILE_TOO_LARGE;
     }
 
@@ -228,7 +228,7 @@ void Server::ClientDisconnected(){
         return;
     }
 
-    qDebug() << "Client disconnected";
+    qDebug().noquote() << "Proxy disconnected";
     Cleanup();
 }
 

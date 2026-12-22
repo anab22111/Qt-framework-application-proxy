@@ -3,6 +3,8 @@
 #include <QtEndian>
 #include <QDir>
 #include <QFileInfo>
+#include <QTextStream>
+#include <QCoreApplication>
 
 Client::Client(QObject *parent)
     : QObject{parent}
@@ -37,7 +39,7 @@ void Client::ConnectToServer(){
     tcpSocket.connectToHost(PROXY_ADDRESS, PROXY_PORT, QIODevice::ReadWrite, QAbstractSocket::IPv4Protocol);
 
     //Notify user
-    qDebug() << "Connecting to server...";
+    qDebug().noquote() << "Connecting to proxy...";
 
     state = State::WaitTcp;
 }
@@ -45,7 +47,7 @@ void Client::ConnectToServer(){
 void Client::ConnectionEstablished(){
     // in state C_WAIT_TCP
 
-    qDebug() << "Connected";
+    qDebug().noquote() << "Connected to proxy.";
 
     // greeting posle
     SendGreeting();
@@ -59,7 +61,7 @@ void Client::ConnectionError(){
     if (state == State::WaitTcp)
     {
         // TCP_CONNECT_ER
-        qDebug() << "Unable to connect:" << tcpSocket.errorString();
+        qDebug().noquote() << "Unable to connect:" << tcpSocket.errorString();
         Cleanup();
     }
 }
@@ -69,8 +71,9 @@ void Client::ServerDisconnected(){
     // if client closed the connection before disconnected signal the state is already C_IDLE and socket is already closed
     if(state == State::Idle) return;
 
-    qDebug() << "Server disconnected";
+    qDebug().noquote() << "Connection to proxy closed";
     Cleanup();
+    QCoreApplication::quit();
 }
 
 void Client::DataArrived(){
@@ -90,7 +93,7 @@ void Client::StartFileTransfer(){
         return;
 
     if (fileName.isEmpty()){
-        qDebug() << "No file name entered.";
+        qDebug().noquote() << "No file name entered.";
         emit ReadyForFile();          // ask again
         return;
     }
@@ -98,12 +101,12 @@ void Client::StartFileTransfer(){
     // OPEN FILE
     file.setFileName(filePath);
     if (!file.open(QIODevice::ReadOnly)){
-        qDebug() << "Cannot open file:" << filePath << "-" << file.errorString();
+        qDebug().noquote() << "Cannot open file:" << filePath << "-" << file.errorString();
         emit ReadyForFile();                 // stay in C_FILE_IDLE, ask again
         return;
     }
 
-    qDebug() << "Sending file:" << QFileInfo(filePath).fileName() << file.size() << "bytes";
+    qDebug().noquote() << "Sending file:" << QFileInfo(filePath).fileName() << file.size() << "bytes";
     SendFileInfo();
     state = State::FileStatus;
 }
@@ -131,7 +134,7 @@ bool Client::ProcessMessage(){
         break;
     }
 
-    qDebug() << "Unexpected data in this state:" << buffer.toHex(' ');
+    qDebug().noquote() << "Unexpected data in this state:" << buffer.toHex(' ');
     buffer.clear();
     return false;
 }
@@ -165,12 +168,12 @@ bool Client::HandleTransferResponse(){
 
     if(status == TRANSFER_SUCCESS){
         // close file and chnage state to C_FILE_IDLE
-        qDebug() << "File successfully transfered!\n";
+        qDebug().noquote() << "File successfully transfered!\n";
         file.close();
         state = State::FileIdle;
         emit ReadyForFile();    // ready for new file
     }else{
-        qDebug() << "Transfer incomplete.";
+        qDebug().noquote() << "Transfer incomplete.";
         Cleanup();
     }
 
@@ -188,12 +191,12 @@ bool Client::HandleAuthReply()
 
     if (ver == AUTH_VERSION && status == AUTH_SUCCESS){
 
-        qDebug() << "Authentication successful";
+        qDebug().noquote() << "Authentication successful";
         SendSocks5Req();
         state = State::WaitConnectRep;
     }else{
 
-        qDebug() << "Authentication failed";
+        qDebug().noquote() << "Authentication failed";
         Cleanup();
     }
     return true;
@@ -231,12 +234,12 @@ bool Client::HandleMethodSelection()
 
     if (ver == SOCKS_VERSION && method == USER_PASS_METHOD){
 
-        qDebug() << "Greeting and method accepted.";
+        qDebug().noquote() << "Greeting and method accepted.";
         SendAuthReq();
         state = State::WaitAuth;
     }else{
 
-        qDebug() << "Method not supported.";
+        qDebug().noquote() << "Method not supported.";
         Cleanup();
     }
     return true;
@@ -265,7 +268,7 @@ bool Client::HandleConnectReply(){
     quint8 atyp = static_cast<quint8>(buffer[3]);
 
     if (atyp != ATYP_IPV4){
-        qDebug() << "Unsupported address type in reply:" << atyp;
+        qDebug().noquote() << "Unsupported address type in reply:" << atyp;
         Cleanup();
         return true;
     }
@@ -276,11 +279,11 @@ bool Client::HandleConnectReply(){
     buffer.remove(0, replyLen);
 
     if(ver == SOCKS_VERSION && rep == REP_SUCCESS){
-        qDebug() << "Connected to server through proxy";
+        qDebug().noquote() << "Connected to server through proxy";
         state = State::FileIdle;
         emit ReadyForFile();
     }else{
-    qDebug() << "Proxy could not connect to server, REP =" << rep;
+    qDebug().noquote() << "Proxy could not connect to server, REP =" << rep;
     Cleanup();
     }
     return true;
@@ -304,16 +307,16 @@ void Client::HandleFileRejection(quint8 status){
 
     switch(status){
     case FILE_TOO_LARGE:
-        qDebug() << "File rejected. File exceeds maximum file size.";
+        qDebug().noquote() << "File rejected. File exceeds maximum file size.";
         break;
     case FILE_NO_STORAGE:
-        qDebug() << "File rejected. Server has no storage left for this file.";
+        qDebug().noquote() << "File rejected. Server has no storage left for this file.";
         break;
     case FILE_NAME_PROHIBITED:
-        qDebug() << "File rejected. File name can't start with . and can only have letters, numbers, _, . and -.";
+        qDebug().noquote() << "File rejected. File name can't start with . and can only have letters, numbers, _, . and -.";
         break;
     default:
-        qDebug() << "File rejected, status" << status;
+        qDebug().noquote() << "File rejected, status" << status;
     }
 
     // close file and change state to C_FILE_IDLE
@@ -401,7 +404,8 @@ void Client::ListFiles()
 {
     QStringList files = QDir(sendDir).entryList(QDir::Files);
 
-    qDebug() << "Files in" << sendDir << ":";
+    QTextStream out(stdout);
+    out << "\nFiles available to send:\n";
     for (const QString &f : files)
-        qDebug() << "  " << f;
+        out << "   " << f << "\n";
 }
