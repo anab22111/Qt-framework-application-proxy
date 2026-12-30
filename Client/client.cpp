@@ -20,6 +20,8 @@ Client::Client(QObject *parent)
 
     connect(this, &Client::NextChunk, this, &Client::SendNextChunk, Qt::QueuedConnection);
 
+    connect(this, &Client::ReadyForFile, this, &Client::AskForFile, Qt::QueuedConnection);
+
     sendDir = QDir(QString(PROJECT_DIR) + "/../to_send").absolutePath();
 }
 
@@ -49,7 +51,6 @@ void Client::ConnectionEstablished(){
 
     qDebug().noquote() << "Connected to proxy.";
 
-    // greeting posle
     SendGreeting();
     state = State::WaitMethod;
 }
@@ -73,7 +74,6 @@ void Client::ServerDisconnected(){
 
     qDebug().noquote() << "Connection to proxy closed";
     Cleanup();
-    QCoreApplication::quit();
 }
 
 void Client::DataArrived(){
@@ -398,6 +398,8 @@ void Client::Cleanup(){
 
     tcpSocket.abort();           // end connection with proxy
     buffer.clear();
+
+    QCoreApplication::quit();
 }
 
 void Client::ListFiles()
@@ -408,4 +410,21 @@ void Client::ListFiles()
     out << "\nFiles available to send:\n";
     for (const QString &f : files)
         out << "   " << f << "\n";
+}
+
+// SEND_FILE_REQ
+void Client::AskForFile()
+{
+    QTextStream cin(stdin);
+    QTextStream out(stdout);
+
+    ListFiles();
+    out << "Enter file name to send: " << Qt::flush;
+    QString name = cin.readLine().trimmed();
+
+    // check if server disconnected while waiting for input
+    QCoreApplication::processEvents();
+
+    SetFileToSend(name);
+    StartFileTransfer();
 }

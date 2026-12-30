@@ -95,7 +95,6 @@ bool Proxy::ProcessClientMessage(){
     case State::Socks: return HandleSocksReq();
 
     case State::TcpWait:
-        break;
     case State::Idle:
     case State::Forward:
         break;
@@ -166,7 +165,7 @@ bool Proxy::HandleAuthReq(){
 
     qDebug().noquote() << "AUTH_REQ: user" << user;
 
-    quint8 status = CheckAuth(ver, user, pass);       // procedura
+    quint8 status = CheckAuth(ver, user, pass);       // procedure
     SendAuthReply(status);                            // AUTH_REPLY(status)
 
     if (status == AUTH_SUCCESS)

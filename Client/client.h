@@ -7,6 +7,8 @@
 #include <QHostAddress>
 #include <QDebug>
 #include <QFile>
+#include <QTextStream>
+#include <QCoreApplication>
 #include "protocol.h"
 
 class Client : public QObject
@@ -42,6 +44,8 @@ private slots:
 
     void SendNextChunk();               // NEXT_CHUNK in C_FILE_TRANSFER
 
+    void AskForFile();
+
 private:
     enum class State{
         Idle,
@@ -67,8 +71,8 @@ private:
 
     void Cleanup();
     bool ProcessMessage();
-    bool HandleFileResponse();      // C_FILE_STATUS: FILE_ACCEPT / FILE_REJECT
-    bool HandleTransferResponse();  // C_FILE_WAIT_RES: TRANSFER_RESPONSE
+    bool HandleFileResponse();
+    bool HandleTransferResponse();
     void HandleFileRejection(quint8 status);
     bool HandleAuthReply();
     bool HandleMethodSelection();

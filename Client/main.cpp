@@ -12,22 +12,6 @@ int main(int argc, char *argv[])
 
     Client client;
 
-    // SEND_FILE_REQ
-    QObject::connect(&client, &Client::ReadyForFile, &client, [&client]() {
-        QTextStream cin(stdin);
-        QTextStream out(stdout);
-
-        client.ListFiles();
-        out << "Enter file name to send: " << Qt::flush;
-        QString name = cin.readLine().trimmed();
-
-        // check if server disconnected
-        QCoreApplication::processEvents();
-
-        client.SetFileToSend(name);
-        client.StartFileTransfer();
-    }, Qt::QueuedConnection);
-
     QTextStream cin(stdin);
     QTextStream out(stdout);
 

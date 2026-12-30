@@ -260,6 +260,8 @@ void Server::Cleanup(){
             connect(connectionSoc, &QTcpSocket::disconnected,connectionSoc, &QObject::deleteLater);
             connectionSoc->disconnectFromHost();        // disconnect when everything is sent
         }
+
+        connectionSoc = nullptr;
     }
 
     buffer.clear();

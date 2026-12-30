@@ -96,12 +96,12 @@ private slots:
         sock.connectToHost("127.0.0.1", PROXY_PORT);
         QTRY_COMPARE(sock.state(), QAbstractSocket::ConnectedState);
 
-        // korak 1: greeting
+        // greeting
         sock.write(QByteArray("\x05\x01\x02", 3));
         QTRY_VERIFY(sock.bytesAvailable() >= 2);
         QCOMPARE(sock.readAll(), QByteArray("\x05\x02", 2));
 
-        // korak 2: AUTH_REQ | VER | ULEN | "ana" | PLEN | "wrong" |
+        // AUTH_REQ | VER | ULEN | "ana" | PLEN | "wrong" |
         QByteArray auth;
         auth.append(char(0x01));
         auth.append(char(3));  auth.append("ana");
